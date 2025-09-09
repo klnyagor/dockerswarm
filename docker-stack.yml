@@ -1,0 +1,260 @@
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 123456
+      POSTGRES_DB: db_seupet
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    networks: [seupet_net]
+    deploy:
+      replicas: 1
+
+  backend:
+    image: klnyagor/seupet-backend:latest
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 123456
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: db_seupet
+    networks: [seupet_net]
+    ports:
+      - "5000:5000"
+    deploy:
+      replicas: 2
+
+  frontend:
+    image: klnyagor/seupet-frontend:latest
+    environment:
+      - VITE_API_URL=http://backend:5000
+    networks: [seupet_net]
+    ports:
+      - "80:80"
+    deploy:
+      replicas: 2
+
+volumes:
+  db_data:
+
+networks:
+  seupet_net:
+
+
+################ com constraints
+# services:
+#   db:
+#     image: postgres:15
+#     environment:
+#       POSTGRES_USER: postgres
+#       POSTGRES_PASSWORD: 123456
+#       POSTGRES_DB: db_seupet
+#     volumes:
+#       - db_data:/var/lib/postgresql/data
+#     networks: [seupet_net]
+#     deploy:
+#       replicas: 1
+#       placement:
+#         max_replicas_per_node: 1
+#         constraints:
+#           - node.labels.role == db   # banco só roda no nó com essa label
+
+#   backend:
+#     image: seuusuario/seupet-backend:latest
+#     environment:
+#       POSTGRES_USER: postgres
+#       POSTGRES_PASSWORD: 123456
+#       POSTGRES_HOST: db
+#       POSTGRES_PORT: 5432
+#       POSTGRES_DB: db_seupet
+#     networks: [seupet_net]
+#     ports:
+#       - "5000:5000"
+#     deploy:
+#       replicas: 3
+#       placement:
+#         max_replicas_per_node: 1
+#         constraints:
+#           - node.labels.role == backend
+
+#   frontend:
+#     image: seuusuario/seupet-frontend:latest
+#     environment:
+#       - VITE_API_URL=http://backend:5000
+#     networks: [seupet_net]
+#     ports:
+#       - "80:80"
+#     deploy:
+#       replicas: 3
+#       placement:
+#         max_replicas_per_node: 1
+#         constraints:
+#           - node.labels.role == frontend
+
+# volumes:
+#   db_data:
+
+# networks:
+#   seupet_net:
+
+
+
+
+
+# services:
+#   db:
+#     image: postgres:15
+#     environment:
+#       POSTGRES_USER: postgres
+#       POSTGRES_PASSWORD: 123456
+#       POSTGRES_DB: db_seupet
+#     volumes:
+#       - db_data:/var/lib/postgresql/data
+#     networks: [seupet_net]
+#     deploy:
+#       replicas: 1   # só um banco é suficiente
+
+#   backend:
+#     image: klnyagor/seupet-backend:latest
+#     environment:
+#       POSTGRES_USER: postgres
+#       POSTGRES_PASSWORD: 123456
+#       POSTGRES_DB: db_seupet
+#       POSTGRES_HOST: db
+#       POSTGRES_PORT: 5432
+#     ports:
+#       - "5000:5000"
+#     networks: [seupet_net]
+#     deploy:
+#       replicas: 1   # 1 backend é suficiente para teste local
+
+#   frontend:
+#     image: klnyagor/seupet-frontend:latest
+#     environment:
+#       - VITE_API_URL=http://localhost:5000
+#     ports:
+#       - "3000:80"
+#     networks: [seupet_net]
+#     deploy:
+#       replicas: 1   # 1 frontend é suficiente para teste local
+
+# volumes:
+#   db_data:
+
+# networks:
+#   seupet_net:
+#     driver: overlay
+
+########################################################
+# services:
+#   db:
+#     image: postgres:15
+#     environment:
+#       POSTGRES_USER: postgres
+#       POSTGRES_PASSWORD: 123456
+#       POSTGRES_DB: db_seupet
+#     volumes:
+#       - db_data:/var/lib/postgresql/data
+#     networks:
+#       - seupet_net
+#     deploy:
+#       replicas: 1
+#       placement:
+#         constraints:
+#           - node.labels.role == db   # só roda em node3
+
+#   backend:
+#     image: klnyagor/seupet-backend:latest
+#     environment:
+#       POSTGRES_USER: postgres
+#       POSTGRES_PASSWORD: 123456
+#       POSTGRES_DB: db_seupet
+#       POSTGRES_HOST: db
+#       POSTGRES_PORT: 5432
+#     ports:
+#       - "5002:5000"
+#     networks:
+#       - seupet_net
+#     deploy:
+#       replicas: 2   # 1 no node1 + 1 no node2
+#       placement:
+#         constraints:
+#           - node.labels.role == backend or node.labels.role == frontback
+
+#   frontend:
+#     image: klnyagor/seupet-frontend:latest
+#     environment:
+#       - VITE_API_URL=http://localhost:5002
+#     ports:
+#       - "3002:80"
+#     networks:
+#       - seupet_net
+#     deploy:
+#       replicas: 1   # só no node2
+#       placement:
+#         constraints:
+#           - node.labels.role == frontback
+
+# volumes:
+#   db_data:
+
+# networks:
+#   seupet_net:
+#     driver: overlay
+
+########################################################
+# services:
+#   db:
+#     image: postgres:15
+#     environment:
+#       POSTGRES_USER: postgres
+#       POSTGRES_PASSWORD: 123456
+#       POSTGRES_DB: db_seupet
+#     volumes:
+#       - db_data:/var/lib/postgresql/data
+#     networks: [seupet_net]
+#     deploy:
+#       replicas: 1
+#       placement:
+#         constraints:
+#           - node.labels.role == db
+
+#   backend:
+#     image: klnyagor/seupet-backend:latest
+#     environment:
+#       POSTGRES_USER: postgres
+#       POSTGRES_PASSWORD: 123456
+#       POSTGRES_DB: db_seupet
+#       POSTGRES_HOST: db
+#       POSTGRES_PORT: 5432
+#     ports:
+#       - "5000:5000"
+#     networks: [seupet_net]
+#     deploy:
+#       replicas: 4
+#       placement:
+#         constraints:
+#           - node.labels.role == backend or node.labels.role == frontback
+#         max_replicas_per_node: 1   # garante 1 backend por nó
+
+#   frontend:
+#     image: klnyagor/seupet-frontend:latest
+#     environment:
+#       - VITE_API_URL=http://localhost:5000
+#     ports:
+#       - "3000:80"
+#     networks: [seupet_net]
+#     deploy:
+#       replicas: 2
+#       placement:
+#         constraints:
+#           - node.labels.role == frontback
+#         max_replicas_per_node: 1   # garante 1 frontend por nó
+
+# volumes:
+#   db_data:
+
+# networks:
+#   seupet_net:
+#     driver: overlay

@@ -1,0 +1,45 @@
+
+docker swarm init --advertisse-addr <ip-host> --listen-addr <ip-host>:2377
+#executar stack
+docker stack deploy -c docker-stack.yml seupet
+
+#aplicando constraints nos nodes
+docker node update --label-add role=<constraints> <node_id ou hostname>
+
+
+# supondo que node1 seja o do banco
+docker node update --label-add role=db node1
+
+# supondo que node2 e node3 sejam para backend
+docker node update --label-add role=backend node2
+docker node update --label-add role=backend node3
+
+# supondo que node4 e node5 sejam para frontend
+docker node update --label-add role=frontend node4
+docker node update --label-add role=frontend node5
+
+#suponto que node6 seja para front e back
+docker node update --label-add role=backend --label-add role=frontend node6
+
+docker stack deploy -c docker-stack.yml seupet
+
+docker stack rm seupet
+docker swarm leave --force
+
+
+
+# Verificar serviços da stack
+docker stack services seupet
+
+# Verificar tarefas de um serviços
+docker service ps <serviço>
+docker service ps seupet_frontend
+
+# Verificar logs
+docker service logs <serviço>
+docker service logs seupet_db
+
+# em tempo real
+docker service logs -f <serviço>
+docker service logs -f seupet_backend
+
